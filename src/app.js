@@ -3,6 +3,7 @@ const express = require('express');
 const { logger } = require('./middleware/loggerMiddleware');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 const usersRoutes = require('./routes/usersRoutes');
+const eventsRoutes = require('./routes/eventsRoutes');
 
 if (!process.env.JWT_SECRET) {
     console.error('JWT_SECRET is missing. Add it to your .env file (see .env.example)');
@@ -16,6 +17,7 @@ app.use(logger);
 app.use(express.json());
 
 app.use('/', usersRoutes); // OCP
+app.use('/events', eventsRoutes); // OCP
 
 app.use(notFound);
 app.use(errorHandler);
