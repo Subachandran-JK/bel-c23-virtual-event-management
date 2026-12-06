@@ -1,0 +1,5 @@
+node_modules
+.tap
+coverage
+.env
+.claude/settings.local.json
