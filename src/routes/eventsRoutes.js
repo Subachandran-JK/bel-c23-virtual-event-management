@@ -1,6 +1,12 @@
 const express = require('express');
-const { isAuthorized } = require('../middleware/authMiddleware');
-const { getEvents } = require('../controller/eventsController');
+const { isAuthorized, requireRole } = require('../middleware/authMiddleware');
+const {
+    getEvents,
+    getEventById,
+    createEvent,
+    updateEvent,
+    deleteEvent
+} = require('../controller/eventsController');
 
 const router = express.Router();
 
@@ -9,6 +15,26 @@ router.use(isAuthorized);
 
 router.get('/', (req, res) => {
     res.json(getEvents());
+});
+
+router.get('/:id', (req, res) => {
+    const event = getEventById(parseInt(req.params.id));
+    res.json(event);
+});
+
+router.post('/', requireRole('organizer'), (req, res) => {
+    const event = createEvent(req.body, req.decodedToken.id);
+    res.status(201).json(event);
+});
+
+router.put('/:id', requireRole('organizer'), (req, res) => {
+    const event = updateEvent(parseInt(req.params.id), req.body, req.decodedToken.id);
+    res.json(event);
+});
+
+router.delete('/:id', requireRole('organizer'), (req, res) => {
+    deleteEvent(parseInt(req.params.id), req.decodedToken.id);
+    res.json({ message: 'Event deleted' });
 });
 
 module.exports = router;
