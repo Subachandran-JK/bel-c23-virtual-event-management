@@ -1,5 +1,7 @@
 const eventsModel = require('../models/eventsModel');
+const usersModel = require('../models/usersModel');
 const { createError } = require('../utils/createError');
+const { sendEmail } = require('../utils/sendEmail');
 
 const getEvents = () => {
     return eventsModel.getAllEvents();
@@ -38,4 +40,39 @@ const deleteEvent = (id, userId) => {
     eventsModel.deleteEvent(id);
 };
 
-module.exports = { getEvents, getEventById, createEvent, updateEvent, deleteEvent };
+const registerForEvent = async (eventId, userId) => {
+    const event = getEventById(eventId);
+
+    const user = usersModel.findUserById(userId);
+    if (!user) {
+        throw createError(404, 'User not found');
+    }
+
+    if (event.participants.includes(userId)) {
+        throw createError(409, 'You are already registered for this event');
+    }
+
+    eventsModel.addParticipant(eventId, userId);
+
+    try {
+        await sendEmail(
+            user.email,
+            `Registration confirmed: ${event.title}`,
+            `Hi ${user.name}, you are registered for ${event.title} on ${event.date} at ${event.time}.`
+        );
+    } catch (err) {
+        // the registration is still saved even if the email fails
+        console.error('Could not send email', err);
+    }
+
+    return event;
+};
+
+module.exports = {
+    getEvents,
+    getEventById,
+    createEvent,
+    updateEvent,
+    deleteEvent,
+    registerForEvent
+};

@@ -28,4 +28,17 @@ const deleteEvent = (id) => {
     events.splice(index, 1);
 };
 
-module.exports = { getAllEvents, findEventById, addEvent, updateEvent, deleteEvent };
+const addParticipant = (eventId, userId) => {
+    const event = findEventById(eventId);
+    event.participants.push(userId);
+    return event;
+};
+
+module.exports = {
+    getAllEvents,
+    findEventById,
+    addEvent,
+    updateEvent,
+    deleteEvent,
+    addParticipant
+};

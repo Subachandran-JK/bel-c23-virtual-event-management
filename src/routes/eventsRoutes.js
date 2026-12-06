@@ -5,7 +5,8 @@ const {
     getEventById,
     createEvent,
     updateEvent,
-    deleteEvent
+    deleteEvent,
+    registerForEvent
 } = require('../controller/eventsController');
 
 const router = express.Router();
@@ -35,6 +36,11 @@ router.put('/:id', requireRole('organizer'), (req, res) => {
 router.delete('/:id', requireRole('organizer'), (req, res) => {
     deleteEvent(parseInt(req.params.id), req.decodedToken.id);
     res.json({ message: 'Event deleted' });
+});
+
+router.post('/:id/register', async (req, res) => {
+    const event = await registerForEvent(parseInt(req.params.id), req.decodedToken.id);
+    res.status(201).json({ message: 'Registered for event', event });
 });
 
 module.exports = router;
