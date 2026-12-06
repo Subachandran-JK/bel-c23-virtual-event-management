@@ -1,5 +1,6 @@
 const express = require('express');
 const { isAuthorized, requireRole } = require('../middleware/authMiddleware');
+const { validateEvent } = require('../middleware/validateMiddleware');
 const {
     getEvents,
     getEventById,
@@ -30,12 +31,12 @@ router.get('/:id', (req, res) => {
     res.json(event);
 });
 
-router.post('/', requireRole('organizer'), (req, res) => {
+router.post('/', requireRole('organizer'), validateEvent, (req, res) => {
     const event = createEvent(req.body, req.decodedToken.id);
     res.status(201).json(event);
 });
 
-router.put('/:id', requireRole('organizer'), (req, res) => {
+router.put('/:id', requireRole('organizer'), validateEvent, (req, res) => {
     const event = updateEvent(parseInt(req.params.id), req.body, req.decodedToken.id);
     res.json(event);
 });
