@@ -34,11 +34,23 @@ const addParticipant = (eventId, userId) => {
     return event;
 };
 
+const removeParticipant = (eventId, userId) => {
+    const event = findEventById(eventId);
+    event.participants = event.participants.filter((id) => id !== userId);
+    return event;
+};
+
+const getEventsByParticipant = (userId) => {
+    return events.filter((event) => event.participants.includes(userId));
+};
+
 module.exports = {
     getAllEvents,
     findEventById,
     addEvent,
     updateEvent,
     deleteEvent,
-    addParticipant
+    addParticipant,
+    removeParticipant,
+    getEventsByParticipant
 };

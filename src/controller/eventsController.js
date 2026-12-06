@@ -68,11 +68,27 @@ const registerForEvent = async (eventId, userId) => {
     return event;
 };
 
+const getMyRegistrations = (userId) => {
+    return eventsModel.getEventsByParticipant(userId);
+};
+
+const cancelRegistration = (eventId, userId) => {
+    const event = getEventById(eventId);
+
+    if (!event.participants.includes(userId)) {
+        throw createError(404, 'You are not registered for this event');
+    }
+
+    eventsModel.removeParticipant(eventId, userId);
+};
+
 module.exports = {
     getEvents,
     getEventById,
     createEvent,
     updateEvent,
     deleteEvent,
-    registerForEvent
+    registerForEvent,
+    getMyRegistrations,
+    cancelRegistration
 };

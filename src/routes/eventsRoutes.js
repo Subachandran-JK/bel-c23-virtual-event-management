@@ -6,7 +6,9 @@ const {
     createEvent,
     updateEvent,
     deleteEvent,
-    registerForEvent
+    registerForEvent,
+    getMyRegistrations,
+    cancelRegistration
 } = require('../controller/eventsController');
 
 const router = express.Router();
@@ -16,6 +18,11 @@ router.use(isAuthorized);
 
 router.get('/', (req, res) => {
     res.json(getEvents());
+});
+
+// has to be above '/:id', otherwise "registrations" is treated as an id
+router.get('/registrations', (req, res) => {
+    res.json(getMyRegistrations(req.decodedToken.id));
 });
 
 router.get('/:id', (req, res) => {
@@ -41,6 +48,11 @@ router.delete('/:id', requireRole('organizer'), (req, res) => {
 router.post('/:id/register', async (req, res) => {
     const event = await registerForEvent(parseInt(req.params.id), req.decodedToken.id);
     res.status(201).json({ message: 'Registered for event', event });
+});
+
+router.delete('/:id/register', (req, res) => {
+    cancelRegistration(parseInt(req.params.id), req.decodedToken.id);
+    res.json({ message: 'Registration cancelled' });
 });
 
 module.exports = router;
